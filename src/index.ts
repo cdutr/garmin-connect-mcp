@@ -46,6 +46,10 @@ const server = new McpServer({
 
 const client = new GarminClient(GARMIN_EMAIL, GARMIN_PASSWORD);
 
+// Write tools can permanently delete Garmin activities, so they stay unregistered
+// unless explicitly opted into.
+const ENABLE_WRITES = process.env.GARMIN_MCP_ENABLE_WRITES === '1';
+
 registerActivityTools(server, client);
 registerHealthTools(server, client);
 registerTrendTools(server, client);
@@ -58,7 +62,7 @@ registerSnapshotTools(server, client);
 registerTrainingTools(server, client);
 registerWellnessTools(server, client);
 registerChallengeTools(server, client);
-registerWriteTools(server, client);
+if (ENABLE_WRITES) registerWriteTools(server, client);
 
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();
