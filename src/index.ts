@@ -33,7 +33,7 @@ if (!GARMIN_EMAIL) {
 if (!GARMIN_PASSWORD && !hasStoredOAuth1Token()) {
   console.error(
     'Error: no cached Garmin token found in ~/.garmin-mcp/ and GARMIN_PASSWORD is not set.\n' +
-      'Run `npx -y github:cdutr/garmin-connect-mcp garmin-connect-mcp-setup` once to authenticate,\n' +
+      'Run `npx -y -p github:cdutr/garmin-connect-mcp garmin-connect-mcp-setup` once to authenticate,\n' +
       'then this server runs from the cached token with no password in your MCP config.',
   );
   process.exit(1);
