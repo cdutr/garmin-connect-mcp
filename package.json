@@ -15,7 +15,7 @@
     "dev": "tsup --watch",
     "start": "node build/index.js",
     "setup": "node build/setup.js",
-    "prepublishOnly": "tsup"
+    "prepare": "tsup"
   },
   "keywords": [
     "garmin",
