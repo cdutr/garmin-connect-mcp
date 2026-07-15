@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { GarminClient } from './client';
+import { GarminClient, hasStoredOAuth1Token } from './client';
 import {
   registerActivityTools,
   registerHealthTools,
@@ -20,11 +20,21 @@ import {
 const GARMIN_EMAIL = process.env.GARMIN_EMAIL;
 const GARMIN_PASSWORD = process.env.GARMIN_PASSWORD;
 
-if (!GARMIN_EMAIL || !GARMIN_PASSWORD) {
+if (!GARMIN_EMAIL) {
   console.error(
-    'Error: GARMIN_EMAIL and GARMIN_PASSWORD environment variables are required.\n' +
-      'Set them when adding this MCP server:\n' +
-      '  claude mcp add garmin -e GARMIN_EMAIL=you@email.com -e GARMIN_PASSWORD=yourpass -- npx -y @nicolasvegam/garmin-connect-mcp',
+    'Error: GARMIN_EMAIL environment variable is required.\n' +
+      '  claude mcp add garmin -e GARMIN_EMAIL=you@email.com -- npx -y github:cdutr/garmin-connect-mcp',
+  );
+  process.exit(1);
+}
+
+// The cached OAuth1 token is long-lived and refreshes OAuth2 on its own, so the
+// password is only needed to mint that first token.
+if (!GARMIN_PASSWORD && !hasStoredOAuth1Token()) {
+  console.error(
+    'Error: no cached Garmin token found in ~/.garmin-mcp/ and GARMIN_PASSWORD is not set.\n' +
+      'Run `npx -y github:cdutr/garmin-connect-mcp garmin-connect-mcp-setup` once to authenticate,\n' +
+      'then this server runs from the cached token with no password in your MCP config.',
   );
   process.exit(1);
 }

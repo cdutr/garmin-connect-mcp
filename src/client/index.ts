@@ -1,3 +1,3 @@
 export { GarminClient } from './garmin.client';
-export { GarminAuth } from './garmin-auth';
+export { GarminAuth, hasStoredOAuth1Token } from './garmin-auth';
 export type { RequestOptions } from './garmin-auth';

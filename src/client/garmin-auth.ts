@@ -36,6 +36,15 @@ const PROFILE_FILE = 'profile.json';
 const MAX_REQUEST_RETRIES = 3;
 const TOKEN_EXPIRY_BUFFER_SECONDS = 60;
 
+/**
+ * True when a cached OAuth1 token exists. The OAuth1 token is long-lived (~1 year)
+ * and can be exchanged for OAuth2 access tokens indefinitely, so callers holding one
+ * never need the account password.
+ */
+export function hasStoredOAuth1Token(): boolean {
+  return fs.existsSync(path.join(TOKEN_DIR, OAUTH1_TOKEN_FILE));
+}
+
 type OAuth1Token = {
   oauth_token: string;
   oauth_token_secret: string;
@@ -69,7 +78,7 @@ export type RequestOptions = {
 
 export class GarminAuth {
   private email: string;
-  private password: string;
+  private password?: string;
   private consumer: OAuthConsumer | null = null;
   private oauth1Token: OAuth1Token | null = null;
   private oauth2Token: OAuth2Token | null = null;
@@ -85,7 +94,7 @@ export class GarminAuth {
     return this.profile?.profileId ?? 0;
   }
 
-  constructor(email: string, password: string, promptMfa?: () => Promise<string>) {
+  constructor(email: string, password?: string, promptMfa?: () => Promise<string>) {
     this.email = email;
     this.password = password;
     this.promptMfa = promptMfa;
@@ -187,6 +196,13 @@ export class GarminAuth {
   }
 
   private async login(): Promise<void> {
+    if (!this.password) {
+      throw new Error(
+        'No valid cached Garmin token and no GARMIN_PASSWORD set. '+
+          'Run `garmin-connect-mcp-setup` to authenticate once and cache tokens in ~/.garmin-mcp/.',
+      );
+    }
+
     console.error('Authenticating with Garmin Connect...');
 
     await this.fetchOAuthConsumer();
@@ -249,7 +265,7 @@ export class GarminAuth {
 
     const loginResponse = await ssoClient.post(SSO_SIGNIN, new URLSearchParams({
       username: this.email,
-      password: this.password,
+      password: this.password!,
       embed: 'true',
       _csrf: csrfToken!,
     }).toString(), {
